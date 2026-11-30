@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Requests to a remote backend are anonymized before they leave the machine. In `state` and every `instructions`, credentials and secrets (cloud and vendor API tokens, private keys, JWTs, `Bearer` and `Basic` auth, URL passwords, `password=` and `api_key=` assignments, corporate classification markers) become labelled placeholders such as `<redacted:aws-key>`. Your home directory becomes `~` and your OS username becomes `<user>`. Object keys, question ids, and criteria are sent unchanged. The local Warden-S1 backend is not anonymized, because its requests stay on the machine. Turn it off with `createTypeSafe({ anonymize: false })`. Best-effort: email addresses, IP addresses, host names, and project names are not scrubbed. `anonymizeRequest`, `anonymizeText`, `redactSecrets`, and `identityScrubber` are exported.
+
 ### Changed
 
 - Ported the Pi entry's terminal UI code to omp 19.4+, which replaced `@earendil-works/pi-tui` with `@oh-my-pi/pi-tui`. `pi-typesafe/ui` and the Pi entry load again in omp 19.4 and later, so extensions such as pi-warden that import them work too. `@earendil-works/pi-tui` is no longer a peer dependency.

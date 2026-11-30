@@ -1,5 +1,6 @@
 import { TypeSafeClient } from "@typesafe-ai/sdk";
 import type { Fetch, Questions, SystemOneRequest, SystemOneResult } from "@typesafe-ai/sdk";
+import { anonymizeRequest } from "./anonymize.js";
 import { attributionHeaders } from "./attribution.js";
 import type { Attribution } from "./attribution.js";
 import { recordAuthFailure, recordAuthVerified } from "./auth.js";
@@ -138,6 +139,12 @@ export interface TypeSafeOptions {
   attribution?: Attribution;
   /** Transport injection for extension authors and offline tests. */
   fetch?: Fetch;
+  /**
+   * Scrub `state` and every `instructions` before sending: credentials and secrets become `<redacted:…>` placeholders,
+   * the home directory becomes `~`, and the OS username becomes `<user>`. Best-effort. Default: on for remote backends,
+   * off for a local backend, whose requests never leave the machine.
+   */
+  anonymize?: boolean;
 }
 export interface EvaluationOptions {
   signal?: AbortSignal;
@@ -419,6 +426,7 @@ export function createTypeSafe(options: TypeSafeOptions = {}): TypeSafe {
   }
   const timeout = positiveInteger(options.timeoutMs ?? (backend.local ? LOCAL_DEFAULT_TIMEOUT_MS : 15_000), "timeoutMs");
   const maxInputBytes = positiveInteger(options.maxInputBytes ?? (backend.local ? LOCAL_MAX_INPUT_BYTES : DEFAULT_MAX_INPUT_BYTES), "maxInputBytes");
+  const anonymize = options.anonymize ?? !backend.local;
   const maxRequests = positiveInteger(options.maxRequests ?? DEFAULT_MAX_REQUESTS, "maxRequests");
   const callerRate = options.usdPerMTok === undefined ? undefined : nonNegativeNumber(options.usdPerMTok, "usdPerMTok");
   const caps = mergeCaps({
@@ -539,9 +547,10 @@ export function createTypeSafe(options: TypeSafeOptions = {}): TypeSafe {
       const validated = prepareEvaluationRequest(input, { maxInputBytes, limits: backend.limits });
       // Checked on every backend, like `attribution`, and sent only to OpenRouter, whose request defines them.
       const traced = traceFields(callOptions);
+      const outgoing = anonymize ? anonymizeRequest(validated) : validated;
       // A per-request model meets the same mapping as the client default; the schema already limited the caller's own id.
       const sentModel = validated.model === undefined ? model : mapModel(validated.model);
-      const body = JSON.stringify({ ...validated, model: sentModel, ...(backend.name === "openrouter" ? traced : {}) });
+      const body = JSON.stringify({ ...outgoing, model: sentModel, ...(backend.name === "openrouter" ? traced : {}) });
       assertWithinByteLimit(body, maxInputBytes);
       if (callOptions.signal?.aborted) throw new TypeSafeIntegrationError("aborted", `${backend.label} request cancelled before submission.`);
       const budget = evaluateBudget(usage.requestsStarted, maxRequests, ledger.blocked(caps));
