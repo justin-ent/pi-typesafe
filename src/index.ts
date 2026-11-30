@@ -1,4 +1,5 @@
 export { createTypeSafe, backendHost, backendPrice, backendFromEnvironment, modelFromEnvironment, resolveBackend, sentModelId, BACKEND_ENV, MODEL_ENV, DEFAULT_MAX_REQUESTS, DECISIONS_BACKENDS, DEFAULT_BACKEND } from "./client.js";
+export { anonymizeRequest, anonymizeText, identityScrubber, redactSecrets } from "./anonymize.js";
 export type {
   TypeSafe, TypeSafeOptions, EvaluationOptions, Evaluation, UsageSnapshot, SpendReport, BudgetState,
   TypeSafeBackend, BackendConfig, BackendEndpoint, BackendSpec, RegistryBackendConfig, ResolvedBackend, Attribution,
