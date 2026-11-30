@@ -57,7 +57,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts",
+    "test": "node scripts/tests.mjs node",
+    "test:host": "node scripts/tests.mjs host",
     "test:live": "node --env-file=.env scripts/live-smoke.mjs",
     "dev:pi": "node scripts/dev-pi.mjs",
     "check": "npm run build && npm run typecheck && npm test",
