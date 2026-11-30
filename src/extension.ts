@@ -1,6 +1,6 @@
 import type { AgentToolResult, ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { Static } from "typebox";
-import { Text } from "@earendil-works/pi-tui";
+import { textBlock } from "./omp-compat.js";
 import type { Questions } from "@typesafe-ai/sdk";
 import { BACKEND_ENV, DEFAULT_BACKEND, DECISIONS_BACKENDS, MODEL_ENV, backendFromEnvironment, backendHost, modelFromEnvironment, resolveBackend, sentModelId } from "./backends.js";
 import type { ResolvedBackend, TypeSafeBackend } from "./backends.js";
@@ -306,7 +306,7 @@ export default function typesafeExtension(pi: ExtensionAPI): void {
     }
   });
 
-  pi.registerEntryRenderer<Evaluation<Questions>>("typesafe-result", (entry, { expanded }) => new Text(entry.data ? format(entry.data, expanded) : "TypeSafe · no result", 0, 0));
+  pi.registerEntryRenderer<Evaluation<Questions>>("typesafe-result", (entry, { expanded }) => textBlock(entry.data ? format(entry.data, expanded) : "TypeSafe · no result"));
 
   const toolMaxInputBytes = route.status === "valid" && route.config.local ? LOCAL_MAX_INPUT_BYTES : DEFAULT_MAX_INPUT_BYTES;
 
@@ -368,12 +368,12 @@ export default function typesafeExtension(pi: ExtensionAPI): void {
     },
     renderCall(args) {
       const target = route.status === "valid" && route.config.local ? "local 127.0.0.1" : "external request";
-      return new Text(`TypeSafe · ${Object.keys(args.questions ?? {}).length} questions · ${target}`, 0, 0);
+      return textBlock(`TypeSafe · ${Object.keys(args.questions ?? {}).length} questions · ${target}`);
     },
     renderResult(result, { expanded, isPartial }) {
-      if (isPartial) return new Text("TypeSafe · waiting for response", 0, 0);
-      if (!result.details?.answers) return new Text(result.content.filter(part => part.type === "text").map(part => part.text).join("\n"), 0, 0);
-      return new Text(format(result.details, expanded), 0, 0);
+      if (isPartial) return textBlock("TypeSafe · waiting for response");
+      if (!result.details?.answers) return textBlock(result.content.filter(part => part.type === "text").map(part => part.text).join("\n"));
+      return textBlock(format(result.details, expanded));
     },
   });
 

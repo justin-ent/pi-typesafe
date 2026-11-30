@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { DefaultResourceLoader, SettingsManager } from "@earendil-works/pi-coding-agent";
 import type { Extension, RegisteredCommand, RegisteredTool } from "@earendil-works/pi-coding-agent";
-import { visibleWidth } from "@earendil-works/pi-tui";
+import { visibleWidth } from "@oh-my-pi/pi-tui/text/width";
 import { authState, authStatePath, clearAuthState, clearStoredApiKey, parseEvaluationRequest, storeApiKey } from "../src/index.js";
 import type { AuthState, SpendReport } from "../src/index.js";
 import {

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- Ported the terminal UI code to omp 19.4+, which replaced `@earendil-works/pi-tui` with `@oh-my-pi/pi-tui`. The extension loads again in omp 19.4 and later. `@earendil-works/pi-tui` is no longer a peer dependency.
+- The API-key prompt now decodes keys itself. It still hides the key, saves on Enter, cancels on Esc, and accepts pasted keys; bracketed-paste markers and control characters are dropped.
+
 ## 0.17.0
 
 ### Added
