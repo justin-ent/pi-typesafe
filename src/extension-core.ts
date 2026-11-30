@@ -1,6 +1,5 @@
 import type { AgentToolResult, ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { Static } from "typebox";
-import type { Text as PiText } from "@earendil-works/pi-tui";
 import type { Questions } from "@typesafe-ai/sdk";
 import { BACKEND_ENV, DEFAULT_BACKEND, DECISIONS_BACKENDS, MODEL_ENV, backendFromEnvironment, backendHost, modelFromEnvironment, resolveBackend, sentModelId } from "./backends.js";
 import type { ResolvedBackend, TypeSafeBackend } from "./backends.js";
@@ -15,6 +14,9 @@ import { MOCK_WEIGHTS_ENV, downloadWardenS1, formatDownloadProgress, getWardenS1
 import type { loginWithPrompt as PiLogin } from "./ui.js";
 import { DEFAULT_MAX_INPUT_BYTES, LOCAL_MAX_INPUT_BYTES, evaluationSchema, normalizeEvaluationRequest, prepareEvaluationRequest } from "./schema.js";
 import { getWardenS1DaemonStatus } from "./warden-s1-daemon.js";
+
+/** The text component each host supplies: pi-tui's `Text` under Pi, a rows object under omp. */
+export type HostText = new (text: string, paddingX: number, paddingY: number) => { render(width: number): string[]; invalidate(): void };
 
 const fixedDisclosure = "Submitted state and questions will be sent to api.typesafe.ai and may incur charges. Do not include secrets. The extension does not collect files or conversation history. Results are model judgments, not proof or authorization.";
 
@@ -259,7 +261,7 @@ function format(result: Evaluation<Questions>, expanded = false): string {
 }
 
 /** Host-neutral extension registration; importing the root library does not load this module. */
-export default function typesafeExtension(pi: ExtensionAPI, adapter: { Text: typeof PiText; loginWithPrompt: typeof PiLogin }): void {
+export default function typesafeExtension(pi: ExtensionAPI, adapter: { Text: HostText; loginWithPrompt: typeof PiLogin }): void {
   const { Text, loginWithPrompt } = adapter;
   // Resolved once per process: the backend names the host every request goes to, so it cannot change mid-session.
   const route = resolveSessionRoute();
